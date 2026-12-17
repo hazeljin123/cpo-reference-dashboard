@@ -115,6 +115,13 @@ def next_period(today):
         m = 1; y += 1
     return f"{y:04d}-{m:02d}"
 
+def next_next_period(today):
+    """今天所在月 -> 下下个生效期（+2 月），用于静态估测"""
+    y, m = today.year, today.month + 2
+    while m > 12:
+        m -= 12; y += 1
+    return f"{y:04d}-{m:02d}"
+
 def hr_from_sources(vals):
     """Permendag 35/2025：三价源；价差>40 取中位数+最接近中位数两源均值，否则三源均值。
     vals: dict source->float，可能缺源。返回 (hr, 使用源列表, 价差, 说明)"""
@@ -486,6 +493,40 @@ def build_payload(today=None):
                 rng = f"≤ {lo}" if hi is None else f"{lo} – {hi}"
                 tier_context.append({"col": col, "range": rng, "duty": rate, "current": col == duty_prev_col})
 
+    # ---- 下下期静态估测：把观察窗内价格全部固定在"今天当日"的单日水平 ----
+    # 取最后一个有完整三价源数据的交易日（优先今天，缺失则回退最近一日）
+    spot_day = None
+    for row in reversed(daily):
+        if any(row.get(k) is not None for k in ("indonesia_usd", "malaysia_usd", "rotterdam_usd")):
+            spot_day = row
+            break
+    spot_vals = {
+        "印尼交易所": spot_day.get("indonesia_usd") if spot_day else None,
+        "马来西亚交易所": spot_day.get("malaysia_usd") if spot_day else None,
+        "鹿特丹": spot_day.get("rotterdam_usd") if spot_day else None,
+    }
+    spot_hr, spot_used, spot_spread, spot_note = hr_from_sources(spot_vals)
+    spot_duty = duty_of(spot_hr)[0] if spot_hr else None
+    spot_col = duty_of(spot_hr)[1] if spot_hr else None
+    nn_period = next_next_period(today)
+    nn_ws, nn_we = window_for(nn_period)
+    spot = {
+        "price_date": spot_day.get("date") if spot_day else None,
+        "period": nn_period,
+        "window": {"start": nn_ws.isoformat(), "end": nn_we.isoformat()},
+        "sources": spot_vals,
+        "hr": spot_hr,
+        "used": spot_used,
+        "spread": spot_spread,
+        "note": spot_note,
+        "duty": spot_duty,
+        "duty_column": spot_col,
+        "levy_rate": levy_rate_of(today),
+        "levy_usd": spot_hr * levy_rate_of(today) if spot_hr else None,
+        "vs_official_hr": (spot_hr - hr_prev) if (spot_hr and hr_prev) else None,
+        "vs_official_duty_steps": (duty_of(hr_prev)[1] - spot_col) if (spot_col and hr_prev) else None,
+    }
+
     return {
         "generated_at": now_cn().astimezone().isoformat(timespec="seconds"),
         "today": today.isoformat(),
@@ -504,6 +545,7 @@ def build_payload(today=None):
         "product_table": product_table,
         "deltas": deltas,
         "tier_context": tier_context,
+        "spot": spot,
     }
 
 # ---------------- HTML 渲染 ----------------
@@ -521,6 +563,23 @@ def render_html(p):
     fxw = p.get("fx_window", {})
     dl = p.get("deltas", {})
     tc = p.get("tier_context", [])
+    sp = p.get("spot", {})
+
+    # 下下期静态估测面板
+    sp_hr = sp.get("hr")
+    sp_sources = sp.get("sources", {})
+    sp_delta = sp.get("vs_official_hr")
+    sp_steps = sp.get("vs_official_duty_steps")
+    sp_delta_cls = "green" if (sp_delta is not None and sp_delta < 0) else "red" if (sp_delta is not None and sp_delta > 0) else ""
+    sp_delta_txt = f"{sp_delta:+,.2f}" if sp_delta is not None else "—"
+    if sp_steps is None:
+        sp_steps_txt = "—"
+    elif sp_steps > 0:
+        sp_steps_txt = f"降 {sp_steps} 档"
+    elif sp_steps < 0:
+        sp_steps_txt = f"升 {-sp_steps} 档"
+    else:
+        sp_steps_txt = "档位不变"
 
     # 分档变化文案
     steps = est.get("steps_down")
@@ -655,6 +714,32 @@ td.rng{{text-align:left;font-weight:600;color:var(--cyan)}}
 <div class="d-unit">US$/MT</div>
 </div>
 </div>
+</div>
+
+<div class="panel">
+<h2>下下期静态估测 · {esc(sp.get("period"))}</h2>
+<div class="sub" style="margin-bottom:16px">假设观察窗 {esc((sp.get("window") or {}).get("start"))} → {esc((sp.get("window") or {}).get("end"))} 内三价源均固定在 {esc(sp.get("price_date"))}（今日）水平，按中位数规则推算的参考价。用于静态估测，非逐日收敛结果。</div>
+<div class="delta-grid">
+<div class="delta-item">
+<div class="d-lbl">静态参考价 HR（{esc(sp.get("period"))}）</div>
+<div class="d-val cyan">${fmt(sp_hr)}<span style="font-size:14px;color:var(--sub)">/MT</span></div>
+<div class="d-unit">{esc(sp.get("note"))}</div>
+</div>
+<div class="delta-item">
+<div class="d-lbl">较当期 {esc(off.get("hr")) and "$"}{fmt(off.get("hr"),0)}/MT</div>
+<div class="d-val {sp_delta_cls}">{sp_delta_txt}</div>
+<div class="d-unit">US$/MT · BK {sp_steps_txt} → ${fmt(sp.get("duty"),0)}/MT（第 {esc(sp.get("duty_column"))} 档）</div>
+</div>
+</div>
+<table style="margin-top:18px">
+<thead><tr><th style="text-align:left">今日价源（{esc(sp.get("price_date"))}）</th><th>折美元 US$/MT</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td class="name">印尼交易所 ICDX</td><td>{fmt(sp_sources.get("印尼交易所"))}</td><td class="sub">{'采用' if "印尼交易所" in (sp.get("used") or []) else '剔除'}</td></tr>
+<tr><td class="name">马来西亚交易所 FCPO</td><td>{fmt(sp_sources.get("马来西亚交易所"))}</td><td class="sub">{'采用' if "马来西亚交易所" in (sp.get("used") or []) else '剔除'}</td></tr>
+<tr><td class="name">鹿特丹港</td><td>{fmt(sp_sources.get("鹿特丹"))}</td><td class="sub">{'采用' if "鹿特丹" in (sp.get("used") or []) else '剔除'}</td></tr>
+</tbody>
+</table>
+<div class="sub" style="margin-top:14px">三源价差 ${fmt(sp.get("spread"))} · PE 按 {fmt((sp.get("levy_rate") or 0)*100,1)}% 计 ${fmt(sp.get("levy_usd"))}/MT · 合计税费 ${fmt((sp.get("duty") or 0)+(sp.get("levy_usd") or 0))}/MT</div>
 </div>
 
 </div></body></html>'''
