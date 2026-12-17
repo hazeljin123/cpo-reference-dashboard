@@ -528,7 +528,7 @@ def build_payload(today=None):
     }
 
     return {
-        "generated_at": now_cn().astimezone().isoformat(timespec="seconds"),
+        "generated_at": now_cn().isoformat(timespec="seconds"),
         "today": today.isoformat(),
         "target_period": period,
         "window": {"start": ws.isoformat(), "end": we.isoformat()},
