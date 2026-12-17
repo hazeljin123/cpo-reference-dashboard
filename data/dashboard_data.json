@@ -1,0 +1,1190 @@
+{
+  "generated_at": "2026-12-17T18:52:22+08:00",
+  "today": "2026-12-17",
+  "target_period": "2027-01",
+  "window": {
+    "start": "2026-11-20",
+    "end": "2026-12-19"
+  },
+  "fx": {
+    "IDR": 18392.396345,
+    "MYR": 4.18076,
+    "CNY": 6.711881,
+    "date": "Thu, 17 Dec 2026 00:02:32 +0000"
+  },
+  "fx_window": {
+    "IDR": 18385.052631578947,
+    "MYR": 4.1511894736842105,
+    "MYR_effective": 4.2737
+  },
+  "fcpo_source": "sina",
+  "official": {
+    "period": "2026-12",
+    "hr": 951.18,
+    "duty": 124,
+    "levy_rate": 0.125
+  },
+  "estimate": {
+    "hr": 897.5593758410075,
+    "duty": 74,
+    "duty_column": 6,
+    "steps_down": 1,
+    "levy_rate": 0.125,
+    "levy_usd": 112.19492198012594,
+    "used": [
+      "马来西亚交易所",
+      "印尼交易所"
+    ],
+    "note": "价差$761.12>40，取中位数+最近源"
+  },
+  "daily": [
+    {
+      "date": "2026-11-20",
+      "icdx_rp_kg": 14960.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1521.25,
+      "my_myr": 4215.0,
+      "indonesia_usd": 813.7044967880086,
+      "malaysia_usd": 986.2648290708286,
+      "my_source": "sina",
+      "avg_id": 813.7044967880086,
+      "avg_my": 986.2648290708286,
+      "avg_rot": 1555.0,
+      "hr_est": 899.9846629294186,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 741.2955032119914,
+      "note": "价差$741.30>40，取中位数+最近源",
+      "n_days": 1
+    },
+    {
+      "date": "2026-11-21",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 813.7044967880086,
+      "avg_my": 986.2648290708286,
+      "avg_rot": 1555.0,
+      "hr_est": 899.9846629294186,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 741.2955032119914,
+      "note": "价差$741.30>40，取中位数+最近源",
+      "n_days": 1
+    },
+    {
+      "date": "2026-11-22",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 813.7044967880086,
+      "avg_my": 986.2648290708286,
+      "avg_rot": 1555.0,
+      "hr_est": 899.9846629294186,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 741.2955032119914,
+      "note": "价差$741.30>40，取中位数+最近源",
+      "n_days": 1
+    },
+    {
+      "date": "2026-11-23",
+      "icdx_rp_kg": 14750.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1513.75,
+      "my_myr": 4139.0,
+      "indonesia_usd": 802.2821743063588,
+      "malaysia_usd": 968.4816435407258,
+      "my_source": "sina",
+      "avg_id": 807.9933355471837,
+      "avg_my": 977.3732363057773,
+      "avg_rot": 1555.0,
+      "hr_est": 892.6832859264805,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 747.0066644528163,
+      "note": "价差$747.01>40，取中位数+最近源",
+      "n_days": 2
+    },
+    {
+      "date": "2026-11-24",
+      "icdx_rp_kg": 14515.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1493.75,
+      "my_myr": 4239.0,
+      "indonesia_usd": 789.5000515292744,
+      "malaysia_usd": 991.8805718698084,
+      "my_source": "sina",
+      "avg_id": 801.828907541214,
+      "avg_my": 982.2090148271209,
+      "avg_rot": 1555.0,
+      "hr_est": 892.0189611841674,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 753.171092458786,
+      "note": "价差$753.17>40，取中位数+最近源",
+      "n_days": 3
+    },
+    {
+      "date": "2026-11-25",
+      "icdx_rp_kg": 14250.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1493.75,
+      "my_myr": 4229.0,
+      "indonesia_usd": 775.0861683976686,
+      "malaysia_usd": 989.5406790369002,
+      "my_source": "sina",
+      "avg_id": 795.1432227553275,
+      "avg_my": 984.0419308795657,
+      "avg_rot": 1555.0,
+      "hr_est": 889.5925768174466,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 759.8567772446725,
+      "note": "价差$759.86>40，取中位数+最近源",
+      "n_days": 4
+    },
+    {
+      "date": "2026-11-26",
+      "icdx_rp_kg": 14385.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1478.75,
+      "my_myr": 4292.0,
+      "indonesia_usd": 782.4290899930149,
+      "malaysia_usd": 1004.2820038842221,
+      "my_source": "sina",
+      "avg_id": 792.6003962028651,
+      "avg_my": 988.089945480497,
+      "avg_rot": 1555.0,
+      "hr_est": 890.345170841681,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.3996037971349,
+      "note": "价差$762.40>40，取中位数+最近源",
+      "n_days": 5
+    },
+    {
+      "date": "2026-11-27",
+      "icdx_rp_kg": 14465.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1493.75,
+      "my_myr": 4307.0,
+      "indonesia_usd": 786.7804509384054,
+      "malaysia_usd": 1007.7918431335845,
+      "my_source": "sina",
+      "avg_id": 791.6304053254552,
+      "avg_my": 991.373595089345,
+      "avg_rot": 1555.0,
+      "hr_est": 891.5020002074001,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 763.3695946745448,
+      "note": "价差$763.37>40，取中位数+最近源",
+      "n_days": 6
+    },
+    {
+      "date": "2026-11-28",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 791.6304053254552,
+      "avg_my": 991.373595089345,
+      "avg_rot": 1555.0,
+      "hr_est": 891.5020002074001,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 763.3695946745448,
+      "note": "价差$763.37>40，取中位数+最近源",
+      "n_days": 6
+    },
+    {
+      "date": "2026-11-29",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 791.6304053254552,
+      "avg_my": 991.373595089345,
+      "avg_rot": 1555.0,
+      "hr_est": 891.5020002074001,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 763.3695946745448,
+      "note": "价差$763.37>40，取中位数+最近源",
+      "n_days": 6
+    },
+    {
+      "date": "2026-11-30",
+      "icdx_rp_kg": 14635.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1493.75,
+      "my_myr": 4265.0,
+      "indonesia_usd": 796.02709294736,
+      "malaysia_usd": 997.9642932353698,
+      "my_source": "sina",
+      "avg_id": 792.2585035571558,
+      "avg_my": 992.31512339592,
+      "avg_rot": 1555.0,
+      "hr_est": 892.2868134765379,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.7414964428442,
+      "note": "价差$762.74>40，取中位数+最近源",
+      "n_days": 7
+    },
+    {
+      "date": "2026-12-01",
+      "icdx_rp_kg": 14565.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1493.75,
+      "my_myr": 4238.0,
+      "indonesia_usd": 792.2196521201435,
+      "malaysia_usd": 991.6465825865175,
+      "my_source": "sina",
+      "avg_id": 792.2536471275292,
+      "avg_my": 992.2315557947446,
+      "avg_rot": 1555.0,
+      "hr_est": 892.2426014611369,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.7463528724708,
+      "note": "价差$762.75>40，取中位数+最近源",
+      "n_days": 8
+    },
+    {
+      "date": "2026-12-02",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1493.75,
+      "my_myr": 4372.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 1023.0011465474881,
+      "my_source": "sina",
+      "avg_id": 792.0383454140855,
+      "avg_my": 995.6503992117161,
+      "avg_rot": 1555.0,
+      "hr_est": 893.8443723129008,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.9616545859145,
+      "note": "价差$762.96>40，取中位数+最近源",
+      "n_days": 9
+    },
+    {
+      "date": "2026-12-03",
+      "icdx_rp_kg": 14550.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1520.0,
+      "my_myr": 4300.0,
+      "indonesia_usd": 791.4037719428827,
+      "malaysia_usd": 1006.1539181505487,
+      "my_source": "sina",
+      "avg_id": 791.9748880669651,
+      "avg_my": 996.7007511055994,
+      "avg_rot": 1555.0,
+      "hr_est": 894.3378195862822,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 763.0251119330349,
+      "note": "价差$763.03>40，取中位数+最近源",
+      "n_days": 10
+    },
+    {
+      "date": "2026-12-04",
+      "icdx_rp_kg": 14725.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1508.75,
+      "my_myr": 4284.0,
+      "indonesia_usd": 800.9223740109243,
+      "malaysia_usd": 1002.4100896178956,
+      "my_source": "sina",
+      "avg_id": 792.7882958800524,
+      "avg_my": 997.2197818794444,
+      "avg_rot": 1555.0,
+      "hr_est": 895.0040388797484,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.2117041199476,
+      "note": "价差$762.21>40，取中位数+最近源",
+      "n_days": 11
+    },
+    {
+      "date": "2026-12-05",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 792.7882958800524,
+      "avg_my": 997.2197818794444,
+      "avg_rot": 1555.0,
+      "hr_est": 895.0040388797484,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.2117041199476,
+      "note": "价差$762.21>40，取中位数+最近源",
+      "n_days": 11
+    },
+    {
+      "date": "2026-12-06",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 792.7882958800524,
+      "avg_my": 997.2197818794444,
+      "avg_rot": 1555.0,
+      "hr_est": 895.0040388797484,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.2117041199476,
+      "note": "价差$762.21>40，取中位数+最近源",
+      "n_days": 11
+    },
+    {
+      "date": "2026-12-07",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1527.5,
+      "my_myr": 4211.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 985.3288719376653,
+      "my_source": "sina",
+      "avg_id": 792.5822655322594,
+      "avg_my": 996.2288727176295,
+      "avg_rot": 1555.0,
+      "hr_est": 894.4055691249445,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.4177344677406,
+      "note": "价差$762.42>40，取中位数+最近源",
+      "n_days": 12
+    },
+    {
+      "date": "2026-12-08",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1512.5,
+      "my_myr": 4138.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 968.2476542574351,
+      "my_source": "sina",
+      "avg_id": 792.4079321610498,
+      "avg_my": 994.0764712976145,
+      "avg_rot": 1555.0,
+      "hr_est": 893.2422017293321,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.5920678389502,
+      "note": "价差$762.59>40，取中位数+最近源",
+      "n_days": 13
+    },
+    {
+      "date": "2026-12-09",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1506.25,
+      "my_myr": 4148.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 970.5875470903433,
+      "my_source": "sina",
+      "avg_id": 792.2585035571558,
+      "avg_my": 992.3986909970953,
+      "avg_rot": 1555.0,
+      "hr_est": 892.3285972771255,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.7414964428442,
+      "note": "价差$762.74>40，取中位数+最近源",
+      "n_days": 14
+    },
+    {
+      "date": "2026-12-10",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1511.25,
+      "my_myr": 4261.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 997.0283361022066,
+      "my_source": "sina",
+      "avg_id": 792.1289987671145,
+      "avg_my": 992.7073340041027,
+      "avg_rot": 1555.0,
+      "hr_est": 892.4181663856086,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.8710012328855,
+      "note": "价差$762.87>40，取中位数+最近源",
+      "n_days": 15
+    },
+    {
+      "date": "2026-12-11",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1532.5,
+      "my_myr": 4263.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 997.4963146687882,
+      "my_source": "sina",
+      "avg_id": 792.0156820758283,
+      "avg_my": 993.0066452956455,
+      "avg_rot": 1555.0,
+      "hr_est": 892.5111636857368,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.9843179241717,
+      "note": "价差$762.98>40，取中位数+最近源",
+      "n_days": 16
+    },
+    {
+      "date": "2026-12-12",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 792.0156820758283,
+      "avg_my": 993.0066452956455,
+      "avg_rot": 1555.0,
+      "hr_est": 892.5111636857368,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.9843179241717,
+      "note": "价差$762.98>40，取中位数+最近源",
+      "n_days": 16
+    },
+    {
+      "date": "2026-12-13",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
+      "avg_id": 792.0156820758283,
+      "avg_my": 993.0066452956455,
+      "avg_rot": 1555.0,
+      "hr_est": 892.5111636857368,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.9843179241717,
+      "note": "价差$762.98>40，取中位数+最近源",
+      "n_days": 16
+    },
+    {
+      "date": "2026-12-14",
+      "icdx_rp_kg": 14530.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1532.5,
+      "my_myr": 4296.0,
+      "indonesia_usd": 790.3159317065351,
+      "malaysia_usd": 1005.2179610173854,
+      "my_source": "sina",
+      "avg_id": 791.9156967599874,
+      "avg_my": 993.7249579851596,
+      "avg_rot": 1555.0,
+      "hr_est": 892.8203273725735,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 763.0843032400126,
+      "note": "价差$763.08>40，取中位数+最近源",
+      "n_days": 17
+    },
+    {
+      "date": "2026-12-15",
+      "icdx_rp_kg": 14800.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1540.0,
+      "my_myr": 4312.0,
+      "indonesia_usd": 805.0017748972277,
+      "malaysia_usd": 1008.9617895500387,
+      "my_source": "sina",
+      "avg_id": 792.6427011009453,
+      "avg_my": 994.5714486276528,
+      "avg_rot": 1555.0,
+      "hr_est": 893.607074864299,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 762.3572988990547,
+      "note": "价差$762.36>40，取中位数+最近源",
+      "n_days": 18
+    },
+    {
+      "date": "2026-12-16",
+      "icdx_rp_kg": 14800.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1547.5,
+      "my_myr": 4458.0,
+      "indonesia_usd": 805.0017748972277,
+      "malaysia_usd": 1043.1242249104992,
+      "my_source": "sina",
+      "avg_id": 793.2931786691706,
+      "avg_my": 997.1268579056974,
+      "avg_rot": 1555.0,
+      "hr_est": 895.210018287434,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 761.7068213308294,
+      "note": "价差$761.71>40，取中位数+最近源",
+      "n_days": 19
+    },
+    {
+      "date": "2026-12-17",
+      "icdx_rp_kg": 14800.0,
+      "rotterdam_usd": 1555.0,
+      "rotterdam_avg": 1550.0,
+      "my_myr": 4613.0,
+      "indonesia_usd": 805.0017748972277,
+      "malaysia_usd": 1079.3925638205772,
+      "my_source": "sina",
+      "avg_id": 793.8786084805736,
+      "avg_my": 1001.2401432014415,
+      "avg_rot": 1555.0,
+      "hr_est": 897.5593758410075,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 761.1213915194264,
+      "note": "价差$761.12>40，取中位数+最近源",
+      "n_days": 20
+    }
+  ],
+  "history": [
+    {
+      "period": "2022-01",
+      "hr": 1307.76,
+      "duty": 200.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-02",
+      "hr": 1314.78,
+      "duty": 200.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-03",
+      "hr": 1432.24,
+      "duty": 200.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-04",
+      "hr": 1787.5,
+      "duty": 200.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-05",
+      "hr": 1657.39,
+      "duty": 200.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-06",
+      "hr": 1700.12,
+      "duty": 200.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-07",
+      "hr": 1615.83,
+      "duty": 288.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-08",
+      "hr": 872.27,
+      "duty": 52.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-09",
+      "hr": 929.66,
+      "duty": 74.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-10",
+      "hr": 792.19,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-11",
+      "hr": 770.88,
+      "duty": 18.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2022-12",
+      "hr": 824.32,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-01",
+      "hr": 858.96,
+      "duty": 52.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-02",
+      "hr": 879.31,
+      "duty": 52.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-03",
+      "hr": 889.77,
+      "duty": 74.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-04",
+      "hr": 898.29,
+      "duty": 74.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-05",
+      "hr": 955.53,
+      "duty": 124.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-06",
+      "hr": 811.68,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-07",
+      "hr": 747.23,
+      "duty": 18.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-08",
+      "hr": 826.48,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-09",
+      "hr": 805.2,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-10",
+      "hr": 827.37,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-11",
+      "hr": 748.93,
+      "duty": 18.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2023-12",
+      "hr": 795.14,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-01",
+      "hr": 746.69,
+      "duty": 18.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-02",
+      "hr": 806.4,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-03",
+      "hr": 798.9,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-04",
+      "hr": 857.62,
+      "duty": 52.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-05",
+      "hr": 877.28,
+      "duty": 52.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-06",
+      "hr": 778.82,
+      "duty": 18.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-07",
+      "hr": 800.75,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-08",
+      "hr": 820.11,
+      "duty": 33.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-09",
+      "hr": 839.53,
+      "duty": 52.0,
+      "levy_rate": null
+    },
+    {
+      "period": "2024-10",
+      "hr": 893.64,
+      "duty": 74.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2024-11",
+      "hr": 961.97,
+      "duty": 124.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2024-12",
+      "hr": 1071.67,
+      "duty": 178.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2025-01",
+      "hr": 1059.54,
+      "duty": 178.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2025-02",
+      "hr": 955.44,
+      "duty": 124.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2025-03",
+      "hr": 954.5,
+      "duty": 124.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2025-04",
+      "hr": 961.54,
+      "duty": 124.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2025-05",
+      "hr": 924.46,
+      "duty": 74.0,
+      "levy_rate": 0.075
+    },
+    {
+      "period": "2025-06",
+      "hr": 856.38,
+      "duty": 52.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2025-07",
+      "hr": 877.89,
+      "duty": 52.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2025-08",
+      "hr": 910.91,
+      "duty": 74.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2025-09",
+      "hr": 954.71,
+      "duty": 124.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2025-10",
+      "hr": 963.61,
+      "duty": 124.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2025-11",
+      "hr": 963.75,
+      "duty": 124.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2025-12",
+      "hr": 926.14,
+      "duty": 74.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2026-01",
+      "hr": 915.64,
+      "duty": 74.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2026-02",
+      "hr": 918.47,
+      "duty": 74.0,
+      "levy_rate": 0.1
+    },
+    {
+      "period": "2026-03",
+      "hr": 938.87,
+      "duty": 124.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-04",
+      "hr": 989.63,
+      "duty": 148.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-05",
+      "hr": 1049.58,
+      "duty": 178.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-06",
+      "hr": 1029.51,
+      "duty": 148.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-07",
+      "hr": 1000.9,
+      "duty": 148.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-08",
+      "hr": 996.52,
+      "duty": 148.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-09",
+      "hr": 1007.51,
+      "duty": 148.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-10",
+      "hr": 1042.15,
+      "duty": 178.0,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-11",
+      "hr": 978.9,
+      "duty": 124,
+      "levy_rate": 0.125
+    },
+    {
+      "period": "2026-12",
+      "hr": 951.18,
+      "duty": 124,
+      "levy_rate": 0.125
+    }
+  ],
+  "duty_tiers": [
+    [
+      0,
+      680,
+      0,
+      1
+    ],
+    [
+      680,
+      730,
+      5,
+      2
+    ],
+    [
+      730,
+      780,
+      19,
+      3
+    ],
+    [
+      780,
+      830,
+      33,
+      4
+    ],
+    [
+      830,
+      880,
+      52,
+      5
+    ],
+    [
+      880,
+      930,
+      74,
+      6
+    ],
+    [
+      930,
+      980,
+      124,
+      7
+    ],
+    [
+      980,
+      1030,
+      148,
+      8
+    ],
+    [
+      1030,
+      1080,
+      178,
+      9
+    ],
+    [
+      1080,
+      1130,
+      201,
+      10
+    ],
+    [
+      1130,
+      1180,
+      220,
+      11
+    ],
+    [
+      1180,
+      1230,
+      240,
+      12
+    ],
+    [
+      1230,
+      1280,
+      250,
+      13
+    ],
+    [
+      1280,
+      1330,
+      260,
+      14
+    ],
+    [
+      1330,
+      1380,
+      274,
+      15
+    ],
+    [
+      1380,
+      1430,
+      280,
+      16
+    ],
+    [
+      1430,
+      null,
+      288,
+      17
+    ]
+  ],
+  "product_table": [
+    {
+      "name": "CPO（毛棕榈油）",
+      "levy_rate": 0.125,
+      "bk_now": 124,
+      "pe_now": 118.8975,
+      "bk_next": 74,
+      "pe_next": 112.19492198012594,
+      "total_now": 242.89749999999998,
+      "total_next": 186.19492198012594,
+      "delta": -56.70257801987404
+    },
+    {
+      "name": "24度棕榈液油 RBD Palm Olein",
+      "levy_rate": 0.1,
+      "bk_now": 71,
+      "pe_now": 95.118,
+      "bk_next": 26,
+      "pe_next": 89.75593758410076,
+      "total_now": 166.118,
+      "total_next": 115.75593758410076,
+      "delta": -50.36206241589923
+    },
+    {
+      "name": "棕榈硬脂 RBD Palm Stearin",
+      "levy_rate": 0.1,
+      "bk_now": 56,
+      "pe_now": 95.118,
+      "bk_next": 15,
+      "pe_next": 89.75593758410076,
+      "total_now": 151.118,
+      "total_next": 104.75593758410076,
+      "delta": -46.36206241589923
+    },
+    {
+      "name": "PFAD（棕榈脂肪酸馏出物）",
+      "levy_rate": 0.12,
+      "bk_now": 59,
+      "pe_now": 114.1416,
+      "bk_next": 13,
+      "pe_next": 107.7071251009209,
+      "total_now": 173.14159999999998,
+      "total_next": 120.7071251009209,
+      "delta": -52.43447489907908
+    }
+  ],
+  "deltas": {
+    "cpo": 56.70257801987404,
+    "bundle": 62.90180653153084
+  },
+  "tier_context": [
+    {
+      "col": 4,
+      "range": "780 – 830",
+      "duty": 33,
+      "current": false
+    },
+    {
+      "col": 5,
+      "range": "830 – 880",
+      "duty": 52,
+      "current": false
+    },
+    {
+      "col": 6,
+      "range": "880 – 930",
+      "duty": 74,
+      "current": false
+    },
+    {
+      "col": 7,
+      "range": "930 – 980",
+      "duty": 124,
+      "current": true
+    },
+    {
+      "col": 8,
+      "range": "980 – 1030",
+      "duty": 148,
+      "current": false
+    },
+    {
+      "col": 9,
+      "range": "1030 – 1080",
+      "duty": 178,
+      "current": false
+    },
+    {
+      "col": 10,
+      "range": "1080 – 1130",
+      "duty": 201,
+      "current": false
+    }
+  ]
+}

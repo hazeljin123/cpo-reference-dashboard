@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>印尼CPO参考价测算</title>
+<style>
+:root{--bg:#0d1420;--panel:#141d2b;--line:#243244;--txt:#e8eef7;--sub:#7b8a9e;--cyan:#4dd0e1;--red:#ef5350;--green:#26a69a;--amber:#ffb74d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:0 0 16px;color:var(--cyan);font-weight:600}
+.sub{color:var(--sub);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 32px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card .lbl{color:var(--sub);font-size:12px}
+.card .val{font-size:32px;font-weight:700;margin:10px 0 4px;letter-spacing:-.5px}
+.card .val.sm{font-size:24px}
+.card .note{color:var(--sub);font-size:11px;margin-top:8px}
+.cyan{color:var(--cyan)}.red{color:var(--red)}.green{color:var(--green)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-size:11px;font-weight:500;white-space:nowrap}
+td.name{text-align:left;font-weight:600;white-space:nowrap}td.sub,th.sub{color:var(--sub)}
+td.sep{border-left:1px solid var(--line)}
+td.tot{font-weight:600}td.delta{font-weight:600}
+thead tr th{border-bottom:2px solid var(--line)}
+tbody tr:last-child td{border-bottom:none}
+.grp{color:var(--amber);font-size:14px;font-weight:600;letter-spacing:1px}
+.delta-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.delta-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;text-align:center}
+.d-lbl{color:var(--sub);font-size:12px}
+.d-val{font-size:32px;font-weight:700;margin:8px 0 2px}
+.d-unit{color:var(--sub);font-size:11px}
+tr.cur-row td{background:rgba(77,208,225,.10)}
+td.rng{text-align:left;font-weight:600;color:var(--cyan)}
+.cur-tag{color:var(--amber);font-size:11px;font-weight:600}
+@media(max-width:760px){.delta-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.panel{overflow-x:auto}}
+</style></head><body><div class="wrap">
+<h1>印尼 CPO 参考价测算</h1>
+<div class="sub">当期 2026-12 · 测算目标 2027-01 · 观察窗 2026-11-20 → 2026-12-19 · 生成 2026-12-17T18:52</div>
+
+<div class="cards">
+<div class="card"><div class="lbl">当前官方参考价</div><div class="val">$951.18<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">BK $124/MT（第 7 档） · PE 12.5%</div></div>
+<div class="card"><div class="lbl">下期参考价测算</div><div class="val cyan">$897.56<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">28 个交易日累计 · 12-19 收敛 · 较当期 -53.62</div></div>
+<div class="card"><div class="lbl">出口税 BK 分档变化</div><div class="val sm green">下降 1 档</div><div class="note">$124 → $74/MT（第 7 → 6 档） · PE 金额 -6.70</div></div>
+</div>
+
+<div class="panel">
+<h2>本月参考价上下各三档（当前 $951/MT）</h2>
+<table>
+<thead><tr><th style="text-align:left">档位</th><th style="text-align:left">参考价范围 US$/MT</th><th></th></tr></thead>
+<tbody><tr>
+<td>第 4 档</td>
+<td class="rng">780 – 830</td>
+<td></td>
+</tr><tr>
+<td>第 5 档</td>
+<td class="rng">830 – 880</td>
+<td></td>
+</tr><tr>
+<td>第 6 档</td>
+<td class="rng">880 – 930</td>
+<td></td>
+</tr><tr class="cur-row">
+<td>第 7 档</td>
+<td class="rng">930 – 980</td>
+<td><span class="cur-tag">当前</span></td>
+</tr><tr>
+<td>第 8 档</td>
+<td class="rng">980 – 1030</td>
+<td></td>
+</tr><tr>
+<td>第 9 档</td>
+<td class="rng">1030 – 1080</td>
+<td></td>
+</tr><tr>
+<td>第 10 档</td>
+<td class="rng">1080 – 1130</td>
+<td></td>
+</tr></tbody>
+</table>
+</div>
+
+<div class="panel">
+<h2>四大产品出口税费对比（US$/MT）</h2>
+<table>
+<thead><tr>
+<th rowspan="2" style="text-align:left">产品</th><th rowspan="2" class="sub">PE 费率</th>
+<th colspan="3" class="grp">当期 2026-12 · HR $951</th>
+<th colspan="3" class="grp sep">下期测算 · HR $898</th>
+<th rowspan="2">合计变化</th>
+</tr><tr>
+<th>BK</th><th>PE</th><th>合计</th>
+<th class="sep">BK</th><th>PE</th><th>合计</th>
+</tr></thead>
+<tbody><tr>
+<td class="name">CPO（毛棕榈油）</td>
+<td class="sub">12.50%</td>
+<td>124</td>
+<td>118.90</td>
+<td class="tot">242.90</td>
+<td class="sep">74</td>
+<td>112.19</td>
+<td class="tot">186.19</td>
+<td class="delta green">-56.70</td>
+</tr><tr>
+<td class="name">24度棕榈液油 RBD Palm Olein</td>
+<td class="sub">10.00%</td>
+<td>71</td>
+<td>95.12</td>
+<td class="tot">166.12</td>
+<td class="sep">26</td>
+<td>89.76</td>
+<td class="tot">115.76</td>
+<td class="delta green">-50.36</td>
+</tr><tr>
+<td class="name">棕榈硬脂 RBD Palm Stearin</td>
+<td class="sub">10.00%</td>
+<td>56</td>
+<td>95.12</td>
+<td class="tot">151.12</td>
+<td class="sep">15</td>
+<td>89.76</td>
+<td class="tot">104.76</td>
+<td class="delta green">-46.36</td>
+</tr><tr>
+<td class="name">PFAD（棕榈脂肪酸馏出物）</td>
+<td class="sub">12.00%</td>
+<td>59</td>
+<td>114.14</td>
+<td class="tot">173.14</td>
+<td class="sep">13</td>
+<td>107.71</td>
+<td class="tot">120.71</td>
+<td class="delta green">-52.43</td>
+</tr></tbody>
+</table>
+<div class="sub" style="margin-top:14px">BK=出口税(Bea Keluar) · PE=出口征费(Pungutan Ekspor) · 合计=BK+PE</div>
+</div>
+
+<div class="panel">
+<h2>税费差额（当期 → 下期）</h2>
+<div class="delta-grid">
+<div class="delta-item">
+<div class="d-lbl">CPO · 合计差额</div>
+<div class="d-val green">−56.70</div>
+<div class="d-unit">US$/MT</div>
+</div>
+<div class="delta-item">
+<div class="d-lbl">精炼产品组合 · 合计差额</div>
+<div class="d-val green">−62.90</div>
+<div class="d-unit">US$/MT</div>
+</div>
+</div>
+</div>
+
+</div></body></html>
