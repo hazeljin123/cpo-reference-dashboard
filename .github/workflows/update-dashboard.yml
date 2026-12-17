@@ -1,0 +1,86 @@
+name: 每日更新 CPO 参考价看板
+
+# 北京时间 16:30 = UTC 08:30（GitHub Actions cron 使用 UTC）
+on:
+  schedule:
+    - cron: '30 8 * * *'
+  workflow_dispatch:  # 允许手动触发验证
+
+permissions:
+  contents: write   # 回写更新后的数据与缓存
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cpo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 网络连通性自检（非致命，仅报告）
+        run: |
+          echo "=== 关键数据源连通性 ==="
+          check() {
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$2")
+            echo "$1 -> HTTP $code"
+            if [ "$code" = "000" ]; then
+              echo "::warning::$1 不可达，构建将回退到本地缓存"
+            fi
+          }
+          check "Bappebti" "https://bappebti.go.id/harga_komoditi_bursa"
+          check "新浪 FCPO" "https://stock2.finance.sina.com.cn/futures/api/json.php/GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=FCPO"
+          check "新浪 FX" "https://vip.stock.finance.sina.com.cn/forex/api/jsonp.php/var%20t=/NewForexService.getDayKLine?symbol=fx_susdidr"
+          check "ER-API" "https://open.er-api.com/v6/latest/USD"
+          check "GIMNI" "https://gimni.org/harga-cpo/export?format=csv"
+
+      - name: 生成看板（强制回源，禁用 mtime 缓存）
+        env:
+          CPO_FORCE_REFRESH: "1"
+        run: python3 scripts/build_dashboard.py
+
+      - name: 校验产物（失败则中止，不发布）
+        run: python3 scripts/validate_output.py
+
+      - name: 回写数据与缓存到仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ index.html
+          if git diff --cached --quiet; then
+            echo "无数据变化，跳过提交"
+          else
+            git commit -m "自动更新看板数据 $(date -u -d '+8 hours' +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: 准备发布目录
+        run: |
+          mkdir -p public
+          cp index.html public/index.html
+          touch public/.nojekyll
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
