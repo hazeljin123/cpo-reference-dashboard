@@ -4,6 +4,7 @@ name: 每日更新 CPO 参考价看板
 on:
   schedule:
     - cron: '30 8 * * *'
+    - cron: '30 12 * * *'  # 北京时间 20:30 第二时点，防单次不触发
   workflow_dispatch:  # 允许手动触发验证
 
 permissions:
