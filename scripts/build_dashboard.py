@@ -108,19 +108,23 @@ def window_for(period):
     y2, m2 = shift(-1)
     return date(y1, m1, 20), date(y2, m2, 19)
 
-def next_period(today):
-    """今天所在月 -> 下个生效期（次月）"""
-    y, m = today.year, today.month + 1
-    if m > 12:
-        m = 1; y += 1
+def add_months(period, k):
+    """生效期字符串加减月份：'YYYY-MM' + k -> 'YYYY-MM'。"""
+    y, m = int(period[:4]), int(period[5:7]) + k
+    y += (m - 1) // 12
+    m = (m - 1) % 12 + 1
     return f"{y:04d}-{m:02d}"
 
-def next_next_period(today):
-    """今天所在月 -> 下下个生效期（+2 月），用于静态估测"""
-    y, m = today.year, today.month + 2
-    while m > 12:
-        m -= 12; y += 1
-    return f"{y:04d}-{m:02d}"
+def active_period(today):
+    """今天所处的观察期对应的生效期——观察窗一结束就自动滚到下一期。
+
+    观察窗固定为 [M月20日, M+1月19日]，对应生效期 M+2（见 window_for）。
+      - 今天 >= 20 号：落在「本月20日→次月19日」窗，生效期 = 本月+2
+      - 今天 1~19 号：落在「上月20日→本月19日」窗，生效期 = 本月+1
+    例：2026-12-21 -> 2027-02（观察窗 2026-12-20 → 2027-01-19）。
+    """
+    base = f"{today.year:04d}-{today.month:02d}"
+    return add_months(base, 2 if today.day >= 20 else 1)
 
 def hr_from_sources(vals):
     """Permendag 35/2025：三价源；价差>40 取中位数+最接近中位数两源均值，否则三源均值。
@@ -360,7 +364,7 @@ def fetch_te_fcpo():
 # ---------------- 计算 ----------------
 def build_payload(today=None):
     today = today or now_cn().date()
-    period = next_period(today)
+    period = active_period(today)
     ws, we = window_for(period)
     fx = fetch_fx()
     manual = load_fcpo_manual()
@@ -508,7 +512,8 @@ def build_payload(today=None):
     spot_hr, spot_used, spot_spread, spot_note = hr_from_sources(spot_vals)
     spot_duty = duty_of(spot_hr)[0] if spot_hr else None
     spot_col = duty_of(spot_hr)[1] if spot_hr else None
-    nn_period = next_next_period(today)
+    # 静态估测期 = 当前观察期的下一期（观察窗再往后推一个月）
+    nn_period = add_months(period, 1)
     nn_ws, nn_we = window_for(nn_period)
     spot = {
         "price_date": spot_day.get("date") if spot_day else None,

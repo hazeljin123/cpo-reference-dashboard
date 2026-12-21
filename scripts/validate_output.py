@@ -39,13 +39,18 @@ today = datetime.now(CN_TZ).date().isoformat()
 if d.get("today") != today:
     errors.append(f"报告日期 {d.get('today')} != 今天 {today}（可能抓到旧数据）")
 
-# 观察窗：daily 应完整覆盖 [start, end]，而不是强行等于今天。
-# 本看板按自然月观察窗（20日→次月19日）滚动；今天可能落在观察窗内或窗外，
-# 因此数据完整性的判据是「daily 起止 == 观察窗起止」，不是「末日 == 今天」。
+# 观察窗：daily 应覆盖 [start, min(end, today)]。
+# 看板按自然月观察窗（20日→次月19日）滚动，目标观察期自动选中"观察窗尚未结束"的那一期；
+# 因此今天的日期一定落在观察窗内，daily 只需生成到今天，末日 = min(观察窗结束, 今天)。
 win = d.get("window") or {}
 ws, we = win.get("start"), win.get("end")
 if not ws or not we:
     errors.append("window 缺少 start/end")
+if ws and we:
+    if ws > today:
+        errors.append(f"观察窗开始 {ws} 晚于今天 {today}，目标期选取错误")
+    if we < today:
+        errors.append(f"观察窗结束 {we} 早于今天 {today}，应滚动到下一观察期")
 
 # 数值字段类型与合理性
 est = d.get("estimate") or {}
@@ -61,14 +66,16 @@ if not isinstance(daily, list) or len(daily) < 1:
 else:
     first_date = daily[0].get("date")
     last_date = daily[-1].get("date")
+    expected_last = min(we, today) if we else today
     if ws and first_date != ws:
         errors.append(f"daily 第一天 {first_date} != 观察窗开始 {ws}")
-    if we and last_date != we:
-        errors.append(f"daily 最后一天 {last_date} != 观察窗结束 {we}")
-    # 有真实价格数据的天数必须达到基本量（防止整窗全空）
+    if last_date != expected_last:
+        errors.append(f"daily 最后一天 {last_date} != 应覆盖日 {expected_last}")
+    # 有真实价格数据的天数需占已过观察天数的一半以上（观察期刚开始时天数少也正常，
+    # 只要求"大部分已过交易日有价"，防止整窗全空/数据源整体失效）
     priced = sum(1 for x in daily if x.get("indonesia_usd") or x.get("malaysia_usd"))
-    if priced < 5:
-        errors.append(f"有价格数据的天数仅 {priced}，疑似数据源失效")
+    if len(daily) >= 1 and priced < max(1, len(daily) // 2):
+        errors.append(f"有价格数据的天数仅 {priced}/{len(daily)}，疑似数据源失效")
 
 if not (d.get("product_table") or []):
     errors.append("product_table 为空")
