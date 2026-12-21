@@ -9,10 +9,14 @@ h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:0 0 16px;color:var(--c
 .sub{color:var(--sub);font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 32px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card.target{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(77,208,225,.25)}
 .card .lbl{color:var(--sub);font-size:12px}
 .card .val{font-size:32px;font-weight:700;margin:10px 0 4px;letter-spacing:-.5px}
 .card .val.sm{font-size:24px}
 .card .note{color:var(--sub);font-size:11px;margin-top:8px}
+.card .yest{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--sub)}
+.card .yest b{color:var(--txt);font-size:13px;margin:0 2px}
+.card .yest.muted{color:var(--sub);opacity:.75}
 .cyan{color:var(--cyan)}.red{color:var(--red)}.green{color:var(--green)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:20px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -36,10 +40,10 @@ td.rng{text-align:left;font-weight:600;color:var(--cyan)}
 @media(max-width:760px){.cards{grid-template-columns:1fr}.panel{overflow-x:auto}}
 </style></head><body><div class="wrap">
 <h1>印尼 CPO 参考价测算</h1>
-<div class="sub">当期 2026-12 · 测算目标 2027-02 · 观察窗 2026-12-20 → 2027-01-19 · 生成 2026-12-21T18:59</div>
+<div class="sub">当期 2026-12 · 测算目标 2027-02 · 观察窗 2026-12-20 → 2027-01-19 · 生成 2026-12-21T19:02</div>
 
 <div class="cards">
-<div class="card"><div class="lbl">12月 · 官方</div><div class="val ">$951.18<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 7 档 · BK $124/MT</div></div><div class="card"><div class="lbl">1月 · 已收敛</div><div class="val cyan">$898.97<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 6 档 · BK $74/MT · 环比 <span class='green'>-52.21</span> · 截至 12-19</div></div><div class="card"><div class="lbl">2月 · 测算中</div><div class="val cyan">$981.38<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 8 档 · BK $148/MT · 环比 <span class='red'>+82.41</span></div></div>
+<div class="card"><div class="lbl">12月 · 官方</div><div class="val ">$951.18<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 7 档 · BK $124/MT</div></div><div class="card"><div class="lbl">1月 · 已收敛</div><div class="val cyan">$898.97<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 6 档 · BK $74/MT · 环比 <span class='green'>-52.21</span> · 截至 12-19</div></div><div class="card target"><div class="lbl">2月 · 测算中</div><div class="val cyan">$981.38<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 8 档 · BK $148/MT · 环比 <span class='red'>+82.41</span></div><div class="yest muted">昨日测算 — · 观察期首日/休市无值</div></div>
 </div>
 <div class="sub" style="margin:-16px 0 24px">左起依次为当期官方价、下一期估值、当前观察窗测算价；观察窗结束后估值自动定格，每月 20 号自动滚动到新一期。</div>
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T18:59:14+08:00",
+  "generated_at": "2026-12-21T19:02:17+08:00",
   "today": "2026-12-21",
   "target_period": "2027-02",
   "window": {
@@ -703,7 +703,10 @@
       },
       "note": "2 个交易日累计估值",
       "frozen": false,
-      "as_of": "2026-12-21"
+      "as_of": "2026-12-21",
+      "is_target": true,
+      "yesterday_hr": null,
+      "yesterday_date": "2026-12-20"
     }
   ]
 }
