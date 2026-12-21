@@ -29,7 +29,7 @@ except Exception as e:
 
 # 顶层键齐全
 required = ["generated_at", "today", "target_period", "window", "estimate",
-            "daily", "history", "duty_tiers", "product_table", "tier_context"]
+            "daily", "history", "duty_tiers", "product_table", "tier_context", "monthly", "spot"]
 for k in required:
     if k not in d:
         errors.append(f"缺少顶层键: {k}")
@@ -81,6 +81,30 @@ if not (d.get("product_table") or []):
     errors.append("product_table 为空")
 if not (d.get("duty_tiers") or []):
     errors.append("duty_tiers 为空")
+
+# 顶部连续三个月参考价：必须是 3 期、期号连续、至少首期有官方 HR
+monthly = d.get("monthly") or []
+if not isinstance(monthly, list) or len(monthly) != 3:
+    errors.append(f"monthly 应为 3 期，实际 {len(monthly) if isinstance(monthly, list) else type(monthly).__name__}")
+else:
+    def _ym(s):
+        try:
+            return int(s[:4]) * 12 + int(s[5:7])
+        except Exception:
+            return None
+    yms = [_ym(m.get("period")) for m in monthly]
+    if None in yms:
+        errors.append("monthly 存在非法 period")
+    elif not (yms[1] == yms[0] + 1 and yms[2] == yms[1] + 1):
+        errors.append(f"monthly 期号不连续: {[m.get('period') for m in monthly]}")
+    if monthly[0].get("kind") != "official":
+        errors.append("monthly 首期应为官方价")
+    if not isinstance(monthly[0].get("hr"), (int, float)) or not monthly[0].get("hr"):
+        errors.append("monthly 首期官方 HR 无效")
+    # 至少前两期都要有 HR（当期官方 + 上一期估值）
+    for idx in (1,):
+        if not isinstance(monthly[idx].get("hr"), (int, float)) or not monthly[idx].get("hr"):
+            errors.append(f"monthly 第 {idx+1} 期 HR 缺失")
 
 # HTML 体积下限（空壳往往几百字节）
 if not HTML.exists() or HTML.stat().st_size < 4000:

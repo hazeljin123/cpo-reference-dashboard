@@ -39,6 +39,7 @@ OUT_HTML = BASE / "index.html"
 DATA_JSON = DATA_DIR / "dashboard_data.json"
 FCPO_MANUAL = DATA_DIR / "fcpo_manual.csv"
 GIMNI_CACHE = DATA_DIR / "gimni_cpo.csv"
+ARCHIVE_JSON = DATA_DIR / "estimate_archive.json"
 
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36"}
 
@@ -114,6 +115,19 @@ def add_months(period, k):
     y += (m - 1) // 12
     m = (m - 1) % 12 + 1
     return f"{y:04d}-{m:02d}"
+
+def load_archive():
+    """读取月度参考价估值存档。不存在或损坏时返回空结构。"""
+    try:
+        d = json.loads(ARCHIVE_JSON.read_text(encoding="utf-8"))
+        if isinstance(d.get("periods"), dict):
+            return d
+    except Exception:
+        pass
+    return {"_comment": "月度参考价估值存档", "periods": {}}
+
+def save_archive(arc):
+    ARCHIVE_JSON.write_text(json.dumps(arc, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def active_period(today):
     """今天所处的观察期对应的生效期——观察窗一结束就自动滚到下一期。
@@ -497,6 +511,67 @@ def build_payload(today=None):
                 rng = f"≤ {lo}" if hi is None else f"{lo} – {hi}"
                 tier_context.append({"col": col, "range": rng, "duty": rate, "current": col == duty_prev_col})
 
+    # ---- 月度参考价存档：把当前观察期的估值写入存档（已定格的期不覆盖） ----
+    arc = load_archive()
+    arc_periods = arc.setdefault("periods", {})
+    cur_rec = arc_periods.get(period)
+    # 若该期尚未定格（无 frozen 标记），用当前估值刷新；定格期保留历史值
+    if not (cur_rec and cur_rec.get("frozen")):
+        arc_periods[period] = {
+            "hr": hr_est,
+            "duty": duty_est,
+            "duty_column": duty_col,
+            "source": "estimate",
+            "window": {"start": ws.isoformat(), "end": we.isoformat()},
+            "as_of": today.isoformat(),
+            "note": f"{len(daily)} 个交易日累计估值",
+        }
+    # 观察窗已结束的期（calendar 上 end < 今天）标记为定格，往后不再刷新
+    for pp, rec in arc_periods.items():
+        try:
+            pend = date.fromisoformat(rec.get("window", {}).get("end", "9999-12-31"))
+            if pend < today and not rec.get("frozen"):
+                rec["frozen"] = True
+                rec["frozen_on"] = today.isoformat()
+        except Exception:
+            pass
+    save_archive(arc)
+
+    # ---- 顶部连续三个月参考价：当期(target-2)官方 / target-1 / target ----
+    # 官方当期取 history 最新一条（prev），其余两期优先取存档估值。
+    def _month_card(pp, kind):
+        ws_p, we_p = window_for(pp)
+        rec = arc_periods.get(pp)
+        if kind == "official":
+            return {
+                "period": pp, "kind": "official",
+                "hr": hr_prev, "duty": duty_prev, "col": duty_prev_col,
+                "window": {"start": ws_p.isoformat(), "end": we_p.isoformat()},
+                "note": f"{pp} 官方公布价",
+            }
+        if rec and rec.get("hr") is not None:
+            return {
+                "period": pp, "kind": kind,
+                "hr": rec.get("hr"), "duty": rec.get("duty"), "col": rec.get("duty_column"),
+                "window": {"start": ws_p.isoformat(), "end": we_p.isoformat()},
+                "note": rec.get("note"),
+                "frozen": bool(rec.get("frozen")),
+                "as_of": rec.get("as_of"),
+            }
+        return {
+            "period": pp, "kind": kind,
+            "hr": None, "duty": None, "col": None,
+            "window": {"start": ws_p.isoformat(), "end": we_p.isoformat()},
+            "note": "该期估值尚未生成",
+        }
+
+    cur_period = prev["period"] if prev else add_months(period, -2)
+    monthly = [
+        _month_card(cur_period, "official"),
+        _month_card(add_months(cur_period, 1), "estimate"),
+        _month_card(add_months(cur_period, 2), "estimate"),
+    ]
+
     # ---- 下下期静态估测：把观察窗内价格全部固定在"今天当日"的单日水平 ----
     # 取最后一个有完整三价源数据的交易日（优先今天，缺失则回退最近一日）
     spot_day = None
@@ -551,6 +626,7 @@ def build_payload(today=None):
         "deltas": deltas,
         "tier_context": tier_context,
         "spot": spot,
+        "monthly": monthly,
     }
 
 # ---------------- HTML 渲染 ----------------
@@ -569,6 +645,46 @@ def render_html(p):
     dl = p.get("deltas", {})
     tc = p.get("tier_context", [])
     sp = p.get("spot", {})
+    monthly = p.get("monthly", [])
+
+    # 顶部连续三个月参考价卡片
+    def _month_label(pp):
+        return f"{int(pp[5:7])}月" if pp else "—"
+    month_cards = ""
+    prev_hr = None
+    for i, m in enumerate(monthly):
+        pp = m.get("period")
+        mhr = m.get("hr")
+        kind = m.get("kind")
+        # 颜色：官方默认白，测算 cyan，最后一期（当前观察期）用 amber 强调
+        if kind == "official":
+            val_cls = ""
+            tag = "官方"
+        elif i == len(monthly) - 1:
+            val_cls = "cyan"
+            tag = "测算中" if not m.get("frozen") else "已收敛"
+        else:
+            val_cls = "cyan"
+            tag = "已收敛" if m.get("frozen") else "估值"
+        # 环比上月
+        if mhr is not None and prev_hr is not None:
+            chg = mhr - prev_hr
+            chg_cls = "green" if chg < 0 else "red" if chg > 0 else ""
+            chg_txt = f"{chg:+,.2f}"
+        else:
+            chg_cls, chg_txt = "", "—"
+        col = m.get("col")
+        duty = m.get("duty")
+        note_bits = []
+        if duty is not None and col is not None:
+            note_bits.append(f"第 {col} 档 · BK ${fmt(duty,0)}/MT")
+        if chg_txt != "—":
+            note_bits.append(f"环比 <span class='{chg_cls}'>{chg_txt}</span>")
+        if m.get("frozen") and m.get("as_of"):
+            note_bits.append(f"截至 {m['as_of'][5:]}")
+        month_cards += f'''<div class="card"><div class="lbl">{_month_label(pp)} · {tag}</div><div class="val {val_cls}">${fmt(mhr)}<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">{' · '.join(note_bits) if note_bits else esc(m.get("note"))}</div></div>'''
+        if mhr is not None:
+            prev_hr = mhr
 
     # 下下期静态估测面板
     sp_hr = sp.get("hr")
@@ -675,10 +791,9 @@ td.rng{{text-align:left;font-weight:600;color:var(--cyan)}}
 <div class="sub">当期 {esc(off.get("period"))} · 测算目标 {esc(p["target_period"])} · 观察窗 {esc(p["window"]["start"])} → {esc(p["window"]["end"])} · 生成 {esc(p["generated_at"][:16])}</div>
 
 <div class="cards">
-<div class="card"><div class="lbl">当前官方参考价</div><div class="val">${fmt(off.get("hr"))}<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">BK ${fmt(duty_now,0)}/MT（第 {esc(col_now)} 档） · PE {fmt((off.get("levy_rate") or 0)*100,1)}%</div></div>
-<div class="card"><div class="lbl">下期参考价测算</div><div class="val cyan">${fmt(est.get("hr"))}<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">{len(p["daily"])} 个交易日累计 · {esc(p["window"]["end"][5:])} 收敛 · 较当期 {fmt((est.get("hr") or 0)-(off.get("hr") or 0)) if est.get("hr") and off.get("hr") else "—"}</div></div>
-<div class="card"><div class="lbl">出口税 BK 分档变化</div><div class="val sm {step_cls}">{step_txt}</div><div class="note">${fmt(duty_now,0)} → ${fmt(duty_next,0)}/MT（第 {esc(col_now)} → {esc(col_next)} 档） · PE 金额 {fmt(levy_delta) if levy_delta is not None else "—"}</div></div>
+{month_cards}
 </div>
+<div class="sub" style="margin:-16px 0 24px">左起依次为当期官方价、下一期估值、当前观察窗测算价；观察窗结束后估值自动定格，每月 20 号自动滚动到新一期。</div>
 
 <div class="panel">
 <h2>本月参考价上下各三档（当前 ${fmt(off.get("hr"),0)}/MT）</h2>
