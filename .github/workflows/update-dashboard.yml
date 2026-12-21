@@ -1,10 +1,13 @@
 name: 每日更新 CPO 参考价看板
 
-# 北京时间 16:30 = UTC 08:30（GitHub Actions cron 使用 UTC）
+# GitHub Actions cron 使用 UTC。免费 runner 高峰期会延迟甚至跳过单个任务，
+# 因此一天安排 3 个错开时段做保险，任一跑通即可（脚本幂等，无数据变化不重复提交）。
+# UTC 08:30 / 10:30 / 13:30 = 北京 16:30 / 18:30 / 21:30
 on:
   schedule:
     - cron: '30 8 * * *'
-    - cron: '30 12 * * *'  # 北京时间 20:30 第二时点，防单次不触发
+    - cron: '30 10 * * *'
+    - cron: '30 13 * * *'
   workflow_dispatch:  # 允许手动触发验证
 
 permissions:
@@ -29,6 +32,7 @@ jobs:
           python-version: '3.11'
 
       - name: 网络连通性自检（非致命，仅报告）
+        continue-on-error: true
         run: |
           echo "=== 关键数据源连通性 ==="
           check() {

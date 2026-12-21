@@ -3,7 +3,7 @@
 """产物校验：写回/渲染前拦截空壳数据，失败则 exit 1（工作流禁止发布）。"""
 import json
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
@@ -34,10 +34,18 @@ for k in required:
     if k not in d:
         errors.append(f"缺少顶层键: {k}")
 
-# 数据覆盖日期必须是今天（北京时间）
+# 报告日期必须是今天（北京时间）
 today = datetime.now(CN_TZ).date().isoformat()
 if d.get("today") != today:
-    errors.append(f"数据日期 {d.get('today')} != 今天 {today}（可能抓到旧数据）")
+    errors.append(f"报告日期 {d.get('today')} != 今天 {today}（可能抓到旧数据）")
+
+# 观察窗：daily 应完整覆盖 [start, end]，而不是强行等于今天。
+# 本看板按自然月观察窗（20日→次月19日）滚动；今天可能落在观察窗内或窗外，
+# 因此数据完整性的判据是「daily 起止 == 观察窗起止」，不是「末日 == 今天」。
+win = d.get("window") or {}
+ws, we = win.get("start"), win.get("end")
+if not ws or not we:
+    errors.append("window 缺少 start/end")
 
 # 数值字段类型与合理性
 est = d.get("estimate") or {}
@@ -51,9 +59,16 @@ daily = d.get("daily") or []
 if not isinstance(daily, list) or len(daily) < 1:
     errors.append("daily 为空")
 else:
+    first_date = daily[0].get("date")
     last_date = daily[-1].get("date")
-    if last_date != today:
-        errors.append(f"daily 最后一天 {last_date} != 今天 {today}")
+    if ws and first_date != ws:
+        errors.append(f"daily 第一天 {first_date} != 观察窗开始 {ws}")
+    if we and last_date != we:
+        errors.append(f"daily 最后一天 {last_date} != 观察窗结束 {we}")
+    # 有真实价格数据的天数必须达到基本量（防止整窗全空）
+    priced = sum(1 for x in daily if x.get("indonesia_usd") or x.get("malaysia_usd"))
+    if priced < 5:
+        errors.append(f"有价格数据的天数仅 {priced}，疑似数据源失效")
 
 if not (d.get("product_table") or []):
     errors.append("product_table 为空")
