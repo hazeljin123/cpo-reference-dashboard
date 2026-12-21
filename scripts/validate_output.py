@@ -79,6 +79,14 @@ else:
 
 if not (d.get("product_table") or []):
     errors.append("product_table 为空")
+else:
+    # 每个产品的税费对比应为三期（当期/下期/下下期），每期含 bk/pe/total
+    first = d["product_table"][0]
+    prds = first.get("periods") if isinstance(first, dict) else None
+    if not isinstance(prds, list) or len(prds) != 3:
+        errors.append(f"product_table.periods 应为 3 期，实际 {len(prds) if isinstance(prds, list) else '缺失'}")
+    elif any(not isinstance(x, dict) or any(k not in x for k in ("period", "bk", "pe", "total")) for x in prds):
+        errors.append("product_table.periods 某期缺少 period/bk/pe/total")
 if not (d.get("duty_tiers") or []):
     errors.append("duty_tiers 为空")
 

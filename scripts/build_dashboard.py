@@ -472,35 +472,51 @@ def build_payload(today=None):
     duty_prev_col = duty_of(hr_prev)[1] if hr_prev else None
     steps = (duty_prev_col - duty_col) if (duty_col and duty_prev_col) else None
 
-    # 四大产品税费对比表（当前 vs 下期测算）
+    # 四大产品税费对比表（三期：当期官方 / 下一期估值 / 当前观察期测算）
+    # 三期 HR 来源：当期取官方 history，中间期取存档估值，当前期取 hr_est。
+    # 档位列一律按 HR 现算（duty_of），不依赖存档里可能过期的 col。
+    arc_pt = load_archive().get("periods", {})
+    base_p = prev["period"] if prev else add_months(period, -2)
+    mid_p = add_months(base_p, 1)
+    three = [
+        (base_p, hr_prev),
+        (mid_p, (arc_pt.get(mid_p) or {}).get("hr")),
+        (add_months(base_p, 2), hr_est),
+    ]
     product_table = []
     for prod in PRODUCTS:
-        bk_now = prod["duty"][duty_prev_col - 1] if duty_prev_col else None
-        bk_next = prod["duty"][duty_col - 1] if duty_col else None
-        pe_now = hr_prev * prod["levy_rate"] if hr_prev else None
-        pe_next = hr_est * prod["levy_rate"] if hr_est else None
+        periods = []
+        for pp, hr_m in three:
+            col_m = duty_of(hr_m)[1] if hr_m else None
+            bk_m = prod["duty"][col_m - 1] if col_m else None
+            pe_m = hr_m * prod["levy_rate"] if hr_m else None
+            periods.append({
+                "period": pp, "hr": hr_m, "col": col_m,
+                "bk": bk_m, "pe": pe_m,
+                "total": bk_m + pe_m if bk_m is not None and pe_m is not None else None,
+            })
+        t0, t2 = periods[0]["total"], periods[2]["total"]
         product_table.append({
             "name": prod["name"],
             "levy_rate": prod["levy_rate"],
-            "bk_now": bk_now, "pe_now": pe_now,
-            "bk_next": bk_next, "pe_next": pe_next,
-            "total_now": bk_now + pe_now if bk_now is not None and pe_now is not None else None,
-            "total_next": bk_next + pe_next if bk_next is not None and pe_next is not None else None,
-            "delta": (bk_next + pe_next) - (bk_now + pe_now) if (bk_now is not None and bk_next is not None) else None,
+            "periods": periods,
+            "delta": (t2 - t0) if (t0 is not None and t2 is not None) else None,
         })
 
-    # 两项差额：后台计算，面板只显示结果，不展示计算公式
+    # 两项差额：后台计算，面板只显示结果，不展示计算公式（当期 → 当前测算期）
     by_name = {r["name"]: r for r in product_table}
     def _pick(prefix):
         return next((r for k, r in by_name.items() if k.startswith(prefix)), None)
     r_cpo = _pick("CPO"); r_oln = _pick("24度"); r_rps = _pick("棕榈硬脂"); r_pfad = _pick("PFAD")
-    cpo_delta = (r_cpo["total_now"] - r_cpo["total_next"]) if (r_cpo and r_cpo["total_now"] is not None and r_cpo["total_next"] is not None) else None
+    def _tot(r, i):
+        return r["periods"][i]["total"] if r else None
+    cpo_delta = (_tot(r_cpo, 2) - _tot(r_cpo, 0)) if (_tot(r_cpo, 0) is not None and _tot(r_cpo, 2) is not None) else None
     bundle_delta = None
-    if all(r and r.get("total_now") is not None and r.get("total_next") is not None for r in (r_oln, r_rps, r_pfad)):
-        def _bundle(k):
-            raw = r_oln[k]*0.95*0.82 + r_rps[k]*0.95*0.175 + r_pfad[k]*0.045
+    if all(r and _tot(r, 0) is not None and _tot(r, 2) is not None for r in (r_oln, r_rps, r_pfad)):
+        def _bundle(i):
+            raw = _tot(r_oln, i)*0.95*0.82 + _tot(r_rps, i)*0.95*0.175 + _tot(r_pfad, i)*0.045
             return raw / 0.95 / 0.825
-        bundle_delta = _bundle("total_now") - _bundle("total_next")
+        bundle_delta = _bundle(0) - _bundle(2)
     deltas = {"cpo": cpo_delta, "bundle": bundle_delta}
 
     # 本月参考价所在档位 上下各三档的参考价范围（用于面板展示）
@@ -745,19 +761,36 @@ def render_html(p):
     levy_pct = est.get("levy_rate", 0) * 100
     levy_delta = (est.get("levy_usd") - off["hr"] * off["levy_rate"]) if (est.get("levy_usd") and off.get("hr") and off.get("levy_rate")) else None
 
-    # 四产品税费表
+    # 四产品税费表（三期，每期 BK/PE/合计 三列）
+    # 三期表头信息取自首行的 periods
+    p3 = (pt[0]["periods"] if pt and pt[0].get("periods") else [])
+    def _m_label(pp):
+        return f"{int(pp[5:7])}月" if pp else "—"
+    hdr3 = ""
+    for j, pd in enumerate(p3):
+        sep = " sep" if j > 0 else ""
+        if j == 0:
+            title = "当期"
+        elif j == len(p3) - 1:
+            title = "下下期（预估）"
+        else:
+            title = "下期（估值）"
+        hdr3 += f'<th colspan="3" class="grp{sep}">{title} {_m_label(pd["period"])} · HR ${fmt(pd["hr"],0)}</th>'
+    sub3 = ""
+    for j in range(len(p3)):
+        sep = ' class="sep"' if j > 0 else ""
+        sub3 += f'<th{sep}>BK</th><th>PE</th><th>合计</th>'
+
     prod_rows = ""
     for r in pt:
+        pcells = ""
+        for j, pd in enumerate(r["periods"]):
+            sep = ' class="sep"' if j > 0 else ""
+            pcells += f'''<td{sep}>{fmt(pd["bk"],0)}</td><td>{fmt(pd["pe"])}</td><td class="tot">{fmt(pd["total"])}</td>'''
         prod_rows += f'''<tr>
 <td class="name">{esc(r["name"])}</td>
 <td class="sub">{fmt(r["levy_rate"]*100,2)}%</td>
-<td>{fmt(r["bk_now"],0)}</td>
-<td>{fmt(r["pe_now"])}</td>
-<td class="tot">{fmt(r["total_now"])}</td>
-<td class="sep">{fmt(r["bk_next"],0)}</td>
-<td>{fmt(r["pe_next"])}</td>
-<td class="tot">{fmt(r["total_next"])}</td>
-<td class="delta {'green' if (r['delta'] or 0)<0 else 'red' if (r['delta'] or 0)>0 else ''}">{fmt(r["delta"]) if r["delta"] is not None else "—"}</td>
+{pcells}<td class="delta {'green' if (r['delta'] or 0)<0 else 'red' if (r['delta'] or 0)>0 else ''}">{fmt(r["delta"]) if r["delta"] is not None else "—"}</td>
 </tr>'''
 
     # 档位上下文表（本月参考价上下各三档）
@@ -833,20 +866,17 @@ td.rng{{text-align:left;font-weight:600;color:var(--cyan)}}
 <table>
 <thead><tr>
 <th rowspan="2" style="text-align:left">产品</th><th rowspan="2" class="sub">PE 费率</th>
-<th colspan="3" class="grp">当期 {esc(off.get("period"))} · HR ${fmt(off.get("hr"),0)}</th>
-<th colspan="3" class="grp sep">下期测算 · HR ${fmt(est.get("hr"),0)}</th>
-<th rowspan="2">合计变化</th>
+{hdr3}<th rowspan="2">合计变化</th>
 </tr><tr>
-<th>BK</th><th>PE</th><th>合计</th>
-<th class="sep">BK</th><th>PE</th><th>合计</th>
+{sub3}
 </tr></thead>
 <tbody>{prod_rows}</tbody>
 </table>
-<div class="sub" style="margin-top:14px">BK=出口税(Bea Keluar) · PE=出口征费(Pungutan Ekspor) · 合计=BK+PE</div>
+<div class="sub" style="margin-top:14px">合计变化 = 下下期（预估）− 当期 · BK=出口税(Bea Keluar) · PE=出口征费(Pungutan Ekspor) · 合计=BK+PE</div>
 </div>
 
 <div class="panel">
-<h2>税费差额（当期 → 下期）</h2>
+<h2>税费差额（当期 {_m_label(p3[0]['period']) if p3 else ''} → 下下期 {_m_label(p3[-1]['period']) if p3 else ''}）</h2>
 <div class="delta-grid">
 <div class="delta-item">
 <div class="d-lbl">CPO · 合计差额</div>
