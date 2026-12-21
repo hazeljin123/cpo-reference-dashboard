@@ -40,7 +40,7 @@ td.rng{text-align:left;font-weight:600;color:var(--cyan)}
 @media(max-width:760px){.cards{grid-template-columns:1fr}.panel{overflow-x:auto}}
 </style></head><body><div class="wrap">
 <h1>印尼 CPO 参考价测算</h1>
-<div class="sub">当期 2026-12 · 测算目标 2027-02 · 观察窗 2026-12-20 → 2027-01-19 · 生成 2026-12-21T19:07</div>
+<div class="sub">当期 2026-12 · 测算目标 2027-02 · 观察窗 2026-12-20 → 2027-01-19 · 生成 2026-12-21T19:15</div>
 
 <div class="cards">
 <div class="card"><div class="lbl">12月 · 官方</div><div class="val ">$951.18<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 7 档 · BK $124/MT</div></div><div class="card"><div class="lbl">1月 · 已收敛</div><div class="val cyan">$898.97<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 6 档 · BK $74/MT · 环比 <span class='green'>-52.21</span> · 截至 12-19</div></div><div class="card target"><div class="lbl">2月 · 测算中</div><div class="val cyan">$981.38<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">第 8 档 · BK $148/MT · 环比 <span class='red'>+82.41</span></div><div class="yest muted">昨日测算 — · 观察期首日/休市无值</div></div>
@@ -114,45 +114,18 @@ td.rng{text-align:left;font-weight:600;color:var(--cyan)}
 </div>
 
 <div class="panel">
-<h2>税费差额（当期 12月 → 下下期 2月）</h2>
-<div class="delta-grid">
-<div class="delta-item">
-<div class="d-lbl">CPO · 合计差额</div>
-<div class="d-val green">−27.78</div>
-<div class="d-unit">US$/MT</div>
-</div>
-<div class="delta-item">
-<div class="d-lbl">精炼产品组合 · 合计差额</div>
-<div class="d-val green">−-23.37</div>
-<div class="d-unit">US$/MT</div>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<h2>下下期静态估测 · 2027-03</h2>
-<div class="sub" style="margin-bottom:16px">假设观察窗 2027-01-20 → 2027-02-19 内三价源均固定在 2026-12-21（今日）水平，按中位数规则推算的参考价。用于静态估测，非逐日收敛结果。</div>
-<div class="delta-grid">
-<div class="delta-item">
-<div class="d-lbl">静态参考价 HR（2027-03）</div>
-<div class="d-val cyan">$981.38<span style="font-size:14px;color:var(--sub)">/MT</span></div>
-<div class="d-unit">价差$686.37&gt;40，取中位数+最近源</div>
-</div>
-<div class="delta-item">
-<div class="d-lbl">较当期 $951/MT</div>
-<div class="d-val red">+30.20</div>
-<div class="d-unit">US$/MT · BK 升 1 档 → $148/MT（第 8 档）</div>
-</div>
-</div>
-<table style="margin-top:18px">
-<thead><tr><th style="text-align:left">今日价源（2026-12-21）</th><th>折美元 US$/MT</th><th>状态</th></tr></thead>
-<tbody>
-<tr><td class="name">印尼交易所 ICDX</td><td>868.63</td><td class="sub">采用</td></tr>
-<tr><td class="name">马来西亚交易所 FCPO</td><td>1,094.13</td><td class="sub">采用</td></tr>
-<tr><td class="name">鹿特丹港</td><td>1,555.00</td><td class="sub">剔除</td></tr>
-</tbody>
+<h2>税费差额（相邻期对比 · US$/MT）</h2>
+<table>
+<thead><tr><th style="text-align:left">对比期次</th><th>CPO · 合计差额</th><th>精炼产品组合 · 合计差额</th></tr></thead>
+<tbody><tr>
+<td class="name">当期 12月 → 下期 1月</td>
+<td class="delta green">-56.53</td><td class="delta green">-62.72</td>
+</tr><tr>
+<td class="name">下期 1月 → 下下期 2月</td>
+<td class="delta red">+84.30</td><td class="delta red">+86.09</td>
+</tr></tbody>
 </table>
-<div class="sub" style="margin-top:14px">三源价差 $686.37 · PE 按 12.5% 计 $122.67/MT · 合计税费 $270.67/MT</div>
+<div class="sub" style="margin-top:14px">差额 = 后期合计 − 前期合计 · 正数=税费上升（红），负数=税费下降（绿）</div>
 </div>
 
 </div></body></html>
