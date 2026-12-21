@@ -503,21 +503,28 @@ def build_payload(today=None):
             "delta": (t2 - t0) if (t0 is not None and t2 is not None) else None,
         })
 
-    # 两项差额：后台计算，面板只显示结果，不展示计算公式（当期 → 当前测算期）
+    # 两项差额：分两组相邻期对比（当期→下期、下期→下下期），面板只显示结果
     by_name = {r["name"]: r for r in product_table}
     def _pick(prefix):
         return next((r for k, r in by_name.items() if k.startswith(prefix)), None)
     r_cpo = _pick("CPO"); r_oln = _pick("24度"); r_rps = _pick("棕榈硬脂"); r_pfad = _pick("PFAD")
     def _tot(r, i):
         return r["periods"][i]["total"] if r else None
-    cpo_delta = (_tot(r_cpo, 2) - _tot(r_cpo, 0)) if (_tot(r_cpo, 0) is not None and _tot(r_cpo, 2) is not None) else None
-    bundle_delta = None
-    if all(r and _tot(r, 0) is not None and _tot(r, 2) is not None for r in (r_oln, r_rps, r_pfad)):
-        def _bundle(i):
-            raw = _tot(r_oln, i)*0.95*0.82 + _tot(r_rps, i)*0.95*0.175 + _tot(r_pfad, i)*0.045
-            return raw / 0.95 / 0.825
-        bundle_delta = _bundle(0) - _bundle(2)
-    deltas = {"cpo": cpo_delta, "bundle": bundle_delta}
+    def _bundle(i):
+        if not all(r and _tot(r, i) is not None for r in (r_oln, r_rps, r_pfad)):
+            return None
+        raw = _tot(r_oln, i)*0.95*0.82 + _tot(r_rps, i)*0.95*0.175 + _tot(r_pfad, i)*0.045
+        return raw / 0.95 / 0.825
+    def _diff(i, j):
+        """后期(j) − 前期(i)：正数=税费上升，负数=税费下降。"""
+        cpo_d = (_tot(r_cpo, j) - _tot(r_cpo, i)) if (_tot(r_cpo, i) is not None and _tot(r_cpo, j) is not None) else None
+        b_i, b_j = _bundle(i), _bundle(j)
+        bun_d = (b_j - b_i) if (b_i is not None and b_j is not None) else None
+        return {"cpo": cpo_d, "bundle": bun_d}
+    deltas = {
+        "p1": _diff(0, 1),   # 当期 → 下期
+        "p2": _diff(1, 2),   # 下期 → 下下期
+    }
 
     # 本月参考价所在档位 上下各三档的参考价范围（用于面板展示）
     tier_context = []
@@ -723,21 +730,14 @@ def render_html(p):
         if mhr is not None:
             prev_hr = mhr
 
-    # 下下期静态估测面板
-    sp_hr = sp.get("hr")
-    sp_sources = sp.get("sources", {})
-    sp_delta = sp.get("vs_official_hr")
-    sp_steps = sp.get("vs_official_duty_steps")
-    sp_delta_cls = "green" if (sp_delta is not None and sp_delta < 0) else "red" if (sp_delta is not None and sp_delta > 0) else ""
-    sp_delta_txt = f"{sp_delta:+,.2f}" if sp_delta is not None else "—"
-    if sp_steps is None:
-        sp_steps_txt = "—"
-    elif sp_steps > 0:
-        sp_steps_txt = f"降 {sp_steps} 档"
-    elif sp_steps < 0:
-        sp_steps_txt = f"升 {-sp_steps} 档"
-    else:
-        sp_steps_txt = "档位不变"
+    # 税费差额：两组相邻期对比（当期→下期、下期→下下期）
+    def _delta_cell(v):
+        if v is None:
+            return '<td class="delta">—</td>'
+        cls = "green" if v < 0 else "red" if v > 0 else ""
+        return f'<td class="delta {cls}">{v:+,.2f}</td>'
+    d1 = dl.get("p1") or {}
+    d2 = dl.get("p2") or {}
 
     # 分档变化文案
     steps = est.get("steps_down")
@@ -791,6 +791,17 @@ def render_html(p):
 <td class="name">{esc(r["name"])}</td>
 <td class="sub">{fmt(r["levy_rate"]*100,2)}%</td>
 {pcells}<td class="delta {'green' if (r['delta'] or 0)<0 else 'red' if (r['delta'] or 0)>0 else ''}">{fmt(r["delta"]) if r["delta"] is not None else "—"}</td>
+</tr>'''
+
+    # 税费差额两行：当期→下期、下期→下下期
+    def _per(i):
+        return _m_label(p3[i]["period"]) if i < len(p3) else "—"
+    delta_rows = f'''<tr>
+<td class="name">当期 {_per(0)} → 下期 {_per(1)}</td>
+{_delta_cell(d1.get("cpo"))}{_delta_cell(d1.get("bundle"))}
+</tr><tr>
+<td class="name">下期 {_per(1)} → 下下期 {_per(2)}</td>
+{_delta_cell(d2.get("cpo"))}{_delta_cell(d2.get("bundle"))}
 </tr>'''
 
     # 档位上下文表（本月参考价上下各三档）
@@ -876,45 +887,12 @@ td.rng{{text-align:left;font-weight:600;color:var(--cyan)}}
 </div>
 
 <div class="panel">
-<h2>税费差额（当期 {_m_label(p3[0]['period']) if p3 else ''} → 下下期 {_m_label(p3[-1]['period']) if p3 else ''}）</h2>
-<div class="delta-grid">
-<div class="delta-item">
-<div class="d-lbl">CPO · 合计差额</div>
-<div class="d-val green">−{fmt(dl.get("cpo"))}</div>
-<div class="d-unit">US$/MT</div>
-</div>
-<div class="delta-item">
-<div class="d-lbl">精炼产品组合 · 合计差额</div>
-<div class="d-val green">−{fmt(dl.get("bundle"))}</div>
-<div class="d-unit">US$/MT</div>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<h2>下下期静态估测 · {esc(sp.get("period"))}</h2>
-<div class="sub" style="margin-bottom:16px">假设观察窗 {esc((sp.get("window") or {}).get("start"))} → {esc((sp.get("window") or {}).get("end"))} 内三价源均固定在 {esc(sp.get("price_date"))}（今日）水平，按中位数规则推算的参考价。用于静态估测，非逐日收敛结果。</div>
-<div class="delta-grid">
-<div class="delta-item">
-<div class="d-lbl">静态参考价 HR（{esc(sp.get("period"))}）</div>
-<div class="d-val cyan">${fmt(sp_hr)}<span style="font-size:14px;color:var(--sub)">/MT</span></div>
-<div class="d-unit">{esc(sp.get("note"))}</div>
-</div>
-<div class="delta-item">
-<div class="d-lbl">较当期 {esc(off.get("hr")) and "$"}{fmt(off.get("hr"),0)}/MT</div>
-<div class="d-val {sp_delta_cls}">{sp_delta_txt}</div>
-<div class="d-unit">US$/MT · BK {sp_steps_txt} → ${fmt(sp.get("duty"),0)}/MT（第 {esc(sp.get("duty_column"))} 档）</div>
-</div>
-</div>
-<table style="margin-top:18px">
-<thead><tr><th style="text-align:left">今日价源（{esc(sp.get("price_date"))}）</th><th>折美元 US$/MT</th><th>状态</th></tr></thead>
-<tbody>
-<tr><td class="name">印尼交易所 ICDX</td><td>{fmt(sp_sources.get("印尼交易所"))}</td><td class="sub">{'采用' if "印尼交易所" in (sp.get("used") or []) else '剔除'}</td></tr>
-<tr><td class="name">马来西亚交易所 FCPO</td><td>{fmt(sp_sources.get("马来西亚交易所"))}</td><td class="sub">{'采用' if "马来西亚交易所" in (sp.get("used") or []) else '剔除'}</td></tr>
-<tr><td class="name">鹿特丹港</td><td>{fmt(sp_sources.get("鹿特丹"))}</td><td class="sub">{'采用' if "鹿特丹" in (sp.get("used") or []) else '剔除'}</td></tr>
-</tbody>
+<h2>税费差额（相邻期对比 · US$/MT）</h2>
+<table>
+<thead><tr><th style="text-align:left">对比期次</th><th>CPO · 合计差额</th><th>精炼产品组合 · 合计差额</th></tr></thead>
+<tbody>{delta_rows}</tbody>
 </table>
-<div class="sub" style="margin-top:14px">三源价差 ${fmt(sp.get("spread"))} · PE 按 {fmt((sp.get("levy_rate") or 0)*100,1)}% 计 ${fmt(sp.get("levy_usd"))}/MT · 合计税费 ${fmt((sp.get("duty") or 0)+(sp.get("levy_usd") or 0))}/MT</div>
+<div class="sub" style="margin-top:14px">差额 = 后期合计 − 前期合计 · 正数=税费上升（红），负数=税费下降（绿）</div>
 </div>
 
 </div></body></html>'''
