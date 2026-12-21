@@ -571,6 +571,14 @@ def build_payload(today=None):
         _month_card(add_months(cur_period, 1), "estimate"),
         _month_card(add_months(cur_period, 2), "estimate"),
     ]
+    # 当前正在测算的那一期（=target）附加"昨日测算值"：
+    # daily 倒数第二天的累计估值，严格对应"昨天那个时点"算出的估值。
+    # 跨期滚动时按 period 匹配，自动跟随当前观察期；观察期首日无昨日值则留空。
+    for mc in monthly:
+        if mc.get("period") == period:
+            mc["is_target"] = True
+            mc["yesterday_hr"] = daily[-2].get("hr_est") if len(daily) >= 2 else None
+            mc["yesterday_date"] = daily[-2].get("date") if len(daily) >= 2 else None
 
     # ---- 下下期静态估测：把观察窗内价格全部固定在"今天当日"的单日水平 ----
     # 取最后一个有完整三价源数据的交易日（优先今天，缺失则回退最近一日）
@@ -656,11 +664,12 @@ def render_html(p):
         pp = m.get("period")
         mhr = m.get("hr")
         kind = m.get("kind")
-        # 颜色：官方默认白，测算 cyan，最后一期（当前观察期）用 amber 强调
+        is_target = bool(m.get("is_target"))
+        # 颜色：官方默认白，测算 cyan，当前观察期用 amber 强调
         if kind == "official":
             val_cls = ""
             tag = "官方"
-        elif i == len(monthly) - 1:
+        elif is_target:
             val_cls = "cyan"
             tag = "测算中" if not m.get("frozen") else "已收敛"
         else:
@@ -682,7 +691,19 @@ def render_html(p):
             note_bits.append(f"环比 <span class='{chg_cls}'>{chg_txt}</span>")
         if m.get("frozen") and m.get("as_of"):
             note_bits.append(f"截至 {m['as_of'][5:]}")
-        month_cards += f'''<div class="card"><div class="lbl">{_month_label(pp)} · {tag}</div><div class="val {val_cls}">${fmt(mhr)}<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">{' · '.join(note_bits) if note_bits else esc(m.get("note"))}</div></div>'''
+        # 当前观察期：追加"昨日测算值"对比行
+        yest_html = ""
+        if is_target:
+            yhr = m.get("yesterday_hr")
+            ydate = m.get("yesterday_date")
+            if yhr is not None:
+                ychg = mhr - yhr if mhr is not None else None
+                ycls = "green" if (ychg is not None and ychg < 0) else "red" if (ychg is not None and ychg > 0) else ""
+                ytxt = f"{ychg:+,.2f}" if ychg is not None else "—"
+                yest_html = f'''<div class="yest">昨日测算（{esc(ydate[5:]) if ydate else "昨日"}）<b>${fmt(yhr)}</b> <span class="{ycls}">{ytxt}</span></div>'''
+            else:
+                yest_html = '''<div class="yest muted">昨日测算 — · 观察期首日/休市无值</div>'''
+        month_cards += f'''<div class="card{" target" if is_target else ""}"><div class="lbl">{_month_label(pp)} · {tag}</div><div class="val {val_cls}">${fmt(mhr)}<span style="font-size:14px;color:var(--sub)">/MT</span></div><div class="note">{' · '.join(note_bits) if note_bits else esc(m.get("note"))}</div>{yest_html}</div>'''
         if mhr is not None:
             prev_hr = mhr
 
@@ -761,10 +782,14 @@ h1{{font-size:22px;margin:0 0 6px}}h2{{font-size:16px;margin:0 0 16px;color:var(
 .sub{{color:var(--sub);font-size:12px}}
 .cards{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 32px}}
 .card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}}
+.card.target{{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(77,208,225,.25)}}
 .card .lbl{{color:var(--sub);font-size:12px}}
 .card .val{{font-size:32px;font-weight:700;margin:10px 0 4px;letter-spacing:-.5px}}
 .card .val.sm{{font-size:24px}}
 .card .note{{color:var(--sub);font-size:11px;margin-top:8px}}
+.card .yest{{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--sub)}}
+.card .yest b{{color:var(--txt);font-size:13px;margin:0 2px}}
+.card .yest.muted{{color:var(--sub);opacity:.75}}
 .cyan{{color:var(--cyan)}}.red{{color:var(--red)}}.green{{color:var(--green)}}
 .panel{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:20px}}
 table{{width:100%;border-collapse:collapse;font-size:13px}}
