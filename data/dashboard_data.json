@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T23:52:45+08:00",
-  "today": "2026-12-24",
+  "generated_at": "2026-12-25T01:24:31+08:00",
+  "today": "2026-12-25",
   "target_period": "2027-02",
   "window": {
     "start": "2026-12-20",
@@ -128,6 +128,27 @@
       "indonesia_usd": null,
       "malaysia_usd": 1107.2372885321852,
       "my_source": "sina",
+      "avg_id": 867.8559809131331,
+      "avg_my": 1100.3931019959286,
+      "avg_rot": 1555.0,
+      "hr_est": 984.1245414545308,
+      "used": [
+        "马来西亚交易所",
+        "印尼交易所"
+      ],
+      "spread": 687.1440190868669,
+      "note": "价差$687.14>40，取中位数+最近源",
+      "n_days": 1
+    },
+    {
+      "date": "2026-12-25",
+      "icdx_rp_kg": null,
+      "rotterdam_usd": null,
+      "rotterdam_avg": null,
+      "my_myr": null,
+      "indonesia_usd": null,
+      "malaysia_usd": null,
+      "my_source": "missing",
       "avg_id": 867.8559809131331,
       "avg_my": 1100.3931019959286,
       "avg_rot": 1555.0,
@@ -849,12 +870,12 @@
         "start": "2026-12-20",
         "end": "2027-01-19"
       },
-      "note": "5 个交易日累计估值",
+      "note": "6 个交易日累计估值",
       "frozen": false,
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "is_target": true,
-      "yesterday_hr": 982.983843698488,
-      "yesterday_date": "2026-12-23"
+      "yesterday_hr": 984.1245414545308,
+      "yesterday_date": "2026-12-24"
     }
   ]
 }
